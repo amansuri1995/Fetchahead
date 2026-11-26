@@ -1,0 +1,10 @@
+{
+  "name": "fetchahead-interop",
+  "private": true,
+  "type": "module",
+  "description": "Checks Fetchahead against the official MCP TypeScript SDK (real client, real server).",
+  "scripts": { "test": "node interop.mjs" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

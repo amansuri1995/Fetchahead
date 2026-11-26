@@ -1,0 +1,16 @@
+replaying 173 airline runs directly against the mock server
+replaying the same runs through Fetchahead
+Fetchahead replay benchmark: tau-bench airline
+  test runs 173 (trained on 420 earlier runs; 0 skipped as self-contradictory)
+  assumptions: tool latency median 500ms, model think time median 1.5s before each call, time scale 1.00
+
+                                       direct     fetchahead    change
+  agent time, all runs                 44m22s         43m56s     -1.0%
+  waiting for tools                    11m24s         10m58s     -3.8%
+  median run                           12.82s         12.82s      0.0%
+  p90 run                              30.72s         30.56s     -0.5%
+
+  tool calls answered early      44 of 1208 (3.6%)
+  calls reaching the server      1208 direct, 1245 with fetchahead (+3.1%)
+  wrong answers                  0 direct, 0 with fetchahead
+  errors                         0 direct, 0 with fetchahead

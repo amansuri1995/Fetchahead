@@ -1,0 +1,39 @@
+version: "2"
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - misspell
+    - depguard
+  settings:
+    depguard:
+      rules:
+        core-has-no-outside-deps:
+          list-mode: lax
+          files:
+            - "**/internal/**"
+            - "**/cmd/**"
+          deny:
+            - pkg: "github.com/amansuri1995/fetchahead/ee"
+              desc: "the open-source core never imports paid code"
+    errcheck:
+      exclude-functions:
+        - (net/http.ResponseWriter).Write
+        - (io.Writer).Write
+        - (*encoding/json.Encoder).Encode
+        - io.WriteString
+        - io.Copy
+        - (*net/http.Server).Shutdown
+        - fmt.Fprintf
+        - fmt.Fprint
+        - (*os.File).Close
+        - (io.Closer).Close
+        - (io.ReadCloser).Close
+        - crypto/rand.Read
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [errcheck, bodyclose]
+formatters:
+  enable:
+    - gofmt
