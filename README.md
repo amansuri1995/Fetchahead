@@ -4,7 +4,7 @@
 
 > **Status: alpha.** Every number on this page comes from offline replays of public benchmark runs. We are now measuring Fetchahead on real agents and will publish those results with the raw data.
 
-Fetchahead is a small proxy that sits between an AI agent and its MCP tool server. It learns which read-only call usually comes next, makes that call while the model is still thinking, and returns the answer at once if the agent asks for exactly that call. If the guess is wrong, nothing changes: the call goes to the server as usual.
+Fetchahead is a light-weight proxy that sits between an AI agent and its MCP tool server. It learns which read-only call usually comes next, makes that call while the model is still thinking, and returns the answer at once if the agent asks for exactly that call. If the guess is wrong, nothing changes: the call goes to the server as usual.
 
 ```text
 without:  model thinks ──► get_order ──► (wait 500 ms) ──► model thinks ──► get_user ──► (wait 500 ms) ──►
