@@ -5,6 +5,6 @@
   "description": "Checks Fetchahead against the official MCP TypeScript SDK (real client, real server).",
   "scripts": { "test": "node interop.mjs" },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2"
+    "@modelcontextprotocol/sdk": "1.32.3"
   }
 }
