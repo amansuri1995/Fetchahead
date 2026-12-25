@@ -19,11 +19,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/amansuri1995/fetchahead/internal/mcp"
-	"github.com/amansuri1995/fetchahead/internal/policy"
-	"github.com/amansuri1995/fetchahead/internal/predict"
-	"github.com/amansuri1995/fetchahead/internal/proxy"
-	"github.com/amansuri1995/fetchahead/internal/trace"
+	"github.com/amansuri1995/Fetchahead/internal/mcp"
+	"github.com/amansuri1995/Fetchahead/internal/policy"
+	"github.com/amansuri1995/Fetchahead/internal/predict"
+	"github.com/amansuri1995/Fetchahead/internal/proxy"
+	"github.com/amansuri1995/Fetchahead/internal/trace"
 )
 
 // Options configure a replay benchmark.

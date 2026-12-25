@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/amansuri1995/fetchahead/internal/trace"
+	"github.com/amansuri1995/Fetchahead/internal/trace"
 )
 
 func load(t *testing.T, name string) []trace.Conversation {

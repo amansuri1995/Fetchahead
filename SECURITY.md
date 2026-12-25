@@ -21,14 +21,14 @@ sha256sum --ignore-missing -c checksums.txt
 
 # 2. The checksum list was signed by this repository's release workflow
 cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/amansuri1995/fetchahead/.github/workflows/release.yml@refs/tags/v' \
+  --certificate-identity-regexp '^https://github.com/amansuri1995/Fetchahead/.github/workflows/release.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # 3. The archive was built by GitHub Actions from this repository
-gh attestation verify fetchahead_<version>_linux_amd64.tar.gz -R amansuri1995/fetchahead
+gh attestation verify fetchahead_<version>_linux_amd64.tar.gz -R amansuri1995/Fetchahead
 
 # Container image
-gh attestation verify oci://ghcr.io/amansuri1995/fetchahead:<version> -R amansuri1995/fetchahead
+gh attestation verify oci://ghcr.io/amansuri1995/fetchahead:<version> -R amansuri1995/Fetchahead
 ```
 
 ## Supply chain

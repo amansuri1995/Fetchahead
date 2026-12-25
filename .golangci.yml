@@ -14,7 +14,7 @@ linters:
             - "**/internal/**"
             - "**/cmd/**"
           deny:
-            - pkg: "github.com/amansuri1995/fetchahead/ee"
+            - pkg: "github.com/amansuri1995/Fetchahead/ee"
               desc: "the open-source core never imports paid code"
     errcheck:
       exclude-functions:

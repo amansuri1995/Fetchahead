@@ -18,9 +18,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/amansuri1995/fetchahead/internal/canon"
-	"github.com/amansuri1995/fetchahead/internal/mcp"
-	"github.com/amansuri1995/fetchahead/internal/trace"
+	"github.com/amansuri1995/Fetchahead/internal/canon"
+	"github.com/amansuri1995/Fetchahead/internal/mcp"
+	"github.com/amansuri1995/Fetchahead/internal/trace"
 )
 
 // Latency draws a deterministic log-normal duration from a key.

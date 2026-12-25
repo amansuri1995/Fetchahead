@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amansuri1995/fetchahead/internal/predict"
-	"github.com/amansuri1995/fetchahead/internal/trace"
+	"github.com/amansuri1995/Fetchahead/internal/predict"
+	"github.com/amansuri1995/Fetchahead/internal/trace"
 )
 
 // Options control the analysis.

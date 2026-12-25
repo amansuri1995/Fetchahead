@@ -2,6 +2,8 @@
 
 Fetchahead is measured on public data, with no model, no API key and no customer system, so anyone can check the numbers.
 
+> **Read with care.** The replays below assume the model thinks 1.5 s before each call. Recorded step times in public τ²-bench runs of four 2025 models are 2 to 6 s, which leaves tools a smaller share of total time: with those timings, total agent time fell 2.4–5.3% in retail and 2.1–6.6% in telecom for tools taking 1 to 4 seconds. Results from real agents will replace these replays.
+
 ## Method
 
 1. **Data.** The public [tau-bench](https://github.com/sierra-research/tau-bench) historical trajectories: real runs of GPT-4o and Claude 3.5 Sonnet agents serving simulated customers in a retail and an airline domain, with every tool call and its recorded answer.

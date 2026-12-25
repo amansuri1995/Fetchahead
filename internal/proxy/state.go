@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/amansuri1995/fetchahead/internal/predict"
+	"github.com/amansuri1995/Fetchahead/internal/predict"
 )
 
 // entry is a tool result known to the proxy for one exact call: either an

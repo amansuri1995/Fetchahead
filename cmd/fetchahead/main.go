@@ -26,12 +26,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/amansuri1995/fetchahead/internal/analyze"
-	"github.com/amansuri1995/fetchahead/internal/bench"
-	"github.com/amansuri1995/fetchahead/internal/policy"
-	"github.com/amansuri1995/fetchahead/internal/predict"
-	"github.com/amansuri1995/fetchahead/internal/proxy"
-	"github.com/amansuri1995/fetchahead/internal/trace"
+	"github.com/amansuri1995/Fetchahead/internal/analyze"
+	"github.com/amansuri1995/Fetchahead/internal/bench"
+	"github.com/amansuri1995/Fetchahead/internal/policy"
+	"github.com/amansuri1995/Fetchahead/internal/predict"
+	"github.com/amansuri1995/Fetchahead/internal/proxy"
+	"github.com/amansuri1995/Fetchahead/internal/trace"
 )
 
 // Set by the release build.
@@ -53,7 +53,7 @@ Usage:
   fetchahead version
 
 Run "fetchahead COMMAND -h" for the flags of a command.
-Docs: https://github.com/amansuri1995/fetchahead
+Docs: https://github.com/amansuri1995/Fetchahead
 `
 
 func main() {

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/amansuri1995/fetchahead/internal/bench"
+	"github.com/amansuri1995/Fetchahead/internal/bench"
 )
 
 // jsonIndent writes a benchmark report with durations in seconds.

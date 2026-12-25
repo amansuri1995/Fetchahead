@@ -1,8 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Module path is now `github.com/amansuri1995/Fetchahead`**, matching the repository name. Install with `go install github.com/amansuri1995/Fetchahead/cmd/fetchahead@latest`. The `v0.1.0` tag kept the old lower-case path, so it is not published here; the next tagged release carries the new path.
+- README and benchmark notes now say plainly that all numbers are offline replays, and add the results with recorded τ²-bench step timings.
+- Release workflow: container image names are lower-cased, as registries require.
+- Website deploys are manual until the landing page is updated.
+
 ## v0.1.0 (2026-11-26)
 
-First public release, for pilots.
+First release, for pilots. Built and tested; not published as a tagged release.
 
 - `fetchahead analyze`: time split, next-call predictability and projected saving from Claude Code logs, tau-bench trajectories or a simple JSONL format; text, JSON and HTML reports with no argument values.
 - `fetchahead proxy`: MCP Streamable HTTP proxy with `shadow` and `accelerate` modes, exact-match serving, write barrier, per-tool time limits, budget, back-off, fail-open, background verification, ledger, `/stats`, Prometheus `/metrics` and an off switch.

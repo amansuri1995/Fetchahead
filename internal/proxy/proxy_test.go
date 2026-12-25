@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amansuri1995/fetchahead/internal/mcp"
-	"github.com/amansuri1995/fetchahead/internal/policy"
+	"github.com/amansuri1995/Fetchahead/internal/mcp"
+	"github.com/amansuri1995/Fetchahead/internal/policy"
 )
 
 // fakeMCP is a small MCP server with per-conversation state.

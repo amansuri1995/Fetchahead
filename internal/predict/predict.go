@@ -22,7 +22,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/amansuri1995/fetchahead/internal/canon"
+	"github.com/amansuri1995/Fetchahead/internal/canon"
 )
 
 const start = "<S>"

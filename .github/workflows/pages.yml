@@ -1,9 +1,8 @@
 name: website
 
+# Manual for now: the landing page still shows replay numbers from before the
+# December 2026 re-measurement. Restore the push trigger once the page is updated.
 on:
-  push:
-    branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

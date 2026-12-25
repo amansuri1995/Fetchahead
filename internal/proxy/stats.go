@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/amansuri1995/fetchahead/internal/policy"
+	"github.com/amansuri1995/Fetchahead/internal/policy"
 )
 
 // Stats are the proxy's counters.

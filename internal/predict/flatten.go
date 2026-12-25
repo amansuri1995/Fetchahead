@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/amansuri1995/fetchahead/internal/canon"
+	"github.com/amansuri1995/Fetchahead/internal/canon"
 )
 
 // maxDepth matches the research predictor: scalars nested deeper than this

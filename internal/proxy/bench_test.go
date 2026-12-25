@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amansuri1995/fetchahead/internal/policy"
+	"github.com/amansuri1995/Fetchahead/internal/policy"
 )
 
 // benchCall sends one tools/call to target and drains the answer.
