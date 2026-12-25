@@ -297,6 +297,72 @@ func (m *Model) argValues(tool, a string, srcs sources) []valProb {
 	return out
 }
 
+// ListFollow is a learned list-to-detail link: Tool's only argument Arg
+// usually takes a value from the list at Pattern in SrcTool's result, as a
+// fetch takes an id from a search result.
+type ListFollow struct {
+	Tool, Arg        string
+	SrcTool, Pattern string
+	Prec             float64
+}
+
+// ListFollows returns, for each eligible tool that takes one argument, its
+// best learned source when that source is a list (a pattern with [*]) in a
+// tool result, seen at least minHits times with precision at least minPrec.
+// Best first.
+func (m *Model) ListFollows(minHits int, minPrec float64, eligible func(string) bool) []ListFollow {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []ListFollow
+	for k, av := range m.avail {
+		if !eligible(k.tool) || mostCommon(m.keysets[k.tool]) != k.arg {
+			continue
+		}
+		var best ListFollow
+		bestSrc := ""
+		for src, n := range av {
+			h := m.hit[k][src]
+			if h < minHits {
+				continue
+			}
+			parts := strings.SplitN(src, "\x00", 3)
+			if len(parts) != 3 || parts[0] != "res" || !strings.Contains(parts[2], "[*]") {
+				continue
+			}
+			prec := float64(h+1) / float64(n+2)
+			if prec < minPrec || prec < best.Prec || (prec == best.Prec && bestSrc != "" && src > bestSrc) {
+				continue
+			}
+			best = ListFollow{Tool: k.tool, Arg: k.arg, SrcTool: parts[1], Pattern: parts[2], Prec: prec}
+			bestSrc = src
+		}
+		if bestSrc != "" {
+			out = append(out, best)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Prec != out[j].Prec {
+			return out[i].Prec > out[j].Prec
+		}
+		return out[i].Tool+"\x00"+out[i].Arg < out[j].Tool+"\x00"+out[j].Arg
+	})
+	return out
+}
+
+// ResultValues returns the distinct values found at pattern in the call's
+// result, in document order, as canonical JSON text.
+func (c Call) ResultValues(pattern string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, pv := range c.ResFlat {
+		if pv.Pattern == pattern && !seen[pv.Value] {
+			seen[pv.Value] = true
+			out = append(out, pv.Value)
+		}
+	}
+	return out
+}
+
 // Guess is a predicted call.
 type Guess struct {
 	Tool string

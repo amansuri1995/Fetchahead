@@ -112,6 +112,11 @@ func (f *fakeMCP) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			text = fmt.Sprintf(`{"user_id":%q,"cancelled_orders":%d}`, args["user_id"], n)
 		case "cancel_order":
 			text = "ok"
+		case "search":
+			q := args["query"]
+			text = fmt.Sprintf(`{"results":[{"id":"%s-1","title":"one"},{"id":"%s-2","title":"two"},{"id":"%s-3","title":"three"}]}`, q, q, q)
+		case "fetch":
+			text = fmt.Sprintf(`{"id":%q,"text":"article %s"}`, args["id"], args["id"])
 		case "broken":
 			text, isErr = "boom", true
 		default:
@@ -610,5 +615,124 @@ func TestUnlistedToolIsAWriteBarrierEvenIfAnnotatedReadOnly(t *testing.T) {
 	}
 	if _, how := h.call("c", "", "get_user", map[string]string{"user_id": "u-1"}); how == "early" {
 		t.Fatal("stored result survived a barrier")
+	}
+}
+
+// followPolicy approves search and fetch and turns on list following only,
+// so no ordinary guess can explain an early call.
+func followPolicy(k int) *policy.Policy {
+	p := accel("search", "fetch")
+	p.MaxPerStep = 0
+	p.FollowLists = k
+	return p
+}
+
+// research runs one search and reads the first n results.
+func (h *harness) research(conv, q string, n int) []string {
+	h.call(conv, "", "search", map[string]string{"query": q})
+	var how []string
+	for i := 1; i <= n; i++ {
+		_, hw := h.call(conv, "", "fetch", map[string]string{"id": fmt.Sprintf("%s-%d", q, i)})
+		how = append(how, hw)
+	}
+	return how
+}
+
+func TestFollowListsServesSearchResultsEarly(t *testing.T) {
+	h := newHarness(t, followPolicy(2), nil)
+	for i := 0; i < 4; i++ {
+		h.research(fmt.Sprintf("train-%d", i), fmt.Sprintf("t%d", i), 2)
+	}
+	_, before := h.fake.counts("fetch")
+	h.call("live", "", "search", map[string]string{"query": "live"})
+	waitFor(t, "two early fetches", func() bool { _, e := h.fake.counts("fetch"); return e >= before+2 })
+	realBefore, _ := h.fake.counts("fetch")
+	for i := 1; i <= 2; i++ {
+		got, how := h.call("live", "", "fetch", map[string]string{"id": fmt.Sprintf("live-%d", i)})
+		if how != "early" {
+			t.Fatalf("read %d: got %q, want an early result", i, how)
+		}
+		if want := fmt.Sprintf("article live-%d", i); !strings.Contains(got, want) {
+			t.Fatalf("read %d served %q", i, got)
+		}
+	}
+	if realAfter, _ := h.fake.counts("fetch"); realAfter != realBefore {
+		t.Fatal("served reads must not reach the server again")
+	}
+	// Each read moves the window: the third result is requested ahead too.
+	waitFor(t, "third early fetch", func() bool { _, e := h.fake.counts("fetch"); return e >= before+3 })
+	if n := h.px.Stats().FollowLaunched.Load(); n < 3 {
+		t.Fatalf("follow_launched = %d", n)
+	}
+	led := h.ledger()
+	if !strings.Contains(led, `"kind":"follow"`) {
+		t.Fatal("the ledger should mark list following")
+	}
+	if strings.Contains(led, "live-1") || strings.Contains(led, "article") {
+		t.Fatal("ledger must not contain argument values or results")
+	}
+}
+
+func TestFollowListsOffMakesNoEarlyCalls(t *testing.T) {
+	h := newHarness(t, followPolicy(0), nil)
+	for i := 0; i < 5; i++ {
+		h.research(fmt.Sprintf("c-%d", i), fmt.Sprintf("q%d", i), 2)
+	}
+	time.Sleep(50 * time.Millisecond)
+	if _, early := h.fake.counts("fetch"); early != 0 {
+		t.Fatalf("%d early fetches with list following off", early)
+	}
+}
+
+func TestFollowListsNeverCallsUnapprovedTools(t *testing.T) {
+	p := accel("search") // fetch is not approved
+	p.MaxPerStep = 0
+	p.FollowLists = 3
+	h := newHarness(t, p, nil)
+	for i := 0; i < 5; i++ {
+		h.research(fmt.Sprintf("c-%d", i), fmt.Sprintf("q%d", i), 2)
+	}
+	time.Sleep(50 * time.Millisecond)
+	if _, early := h.fake.counts("fetch"); early != 0 {
+		t.Fatalf("%d early calls to a tool that was never approved", early)
+	}
+}
+
+func TestFollowListsRespectWriteBarrier(t *testing.T) {
+	h := newHarness(t, followPolicy(2), nil)
+	for i := 0; i < 4; i++ {
+		h.research(fmt.Sprintf("train-%d", i), fmt.Sprintf("t%d", i), 2)
+	}
+	_, before := h.fake.counts("fetch")
+	h.call("live", "", "search", map[string]string{"query": "w"})
+	waitFor(t, "early fetches", func() bool { _, e := h.fake.counts("fetch"); return e >= before+2 })
+	// A call that may change data discards everything fetched ahead.
+	h.call("live", "", "cancel_order", map[string]string{"order_id": "o-1"})
+	if _, how := h.call("live", "", "fetch", map[string]string{"id": "w-1"}); how == "early" {
+		t.Fatal("a result fetched before a write must not be served")
+	}
+}
+
+func TestFollowListsInShadowMakeNoCalls(t *testing.T) {
+	p := followPolicy(2)
+	p.Mode = policy.ModeShadow
+	h := newHarness(t, p, nil)
+	for i := 0; i < 4; i++ {
+		h.research(fmt.Sprintf("train-%d", i), fmt.Sprintf("t%d", i), 2)
+	}
+	hitsBefore := h.px.Stats().ShadowHits.Load()
+	for _, how := range h.research("live", "live", 2) {
+		if how == "early" {
+			t.Fatal("shadow mode must never answer early")
+		}
+	}
+	if _, early := h.fake.counts("fetch"); early != 0 {
+		t.Fatalf("shadow mode made %d extra calls", early)
+	}
+	if got := h.px.Stats().ShadowHits.Load() - hitsBefore; got != 2 {
+		t.Fatalf("shadow hits for the two reads = %d, want 2", got)
+	}
+	if !strings.Contains(h.ledger(), `"kind":"follow"`) {
+		t.Fatal("the ledger should mark list following")
 	}
 }

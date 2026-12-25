@@ -1,0 +1,42 @@
+# Research questions for live-test.sh: each needs more than one article.
+# One question per line; lines starting with # are skipped.
+Which was founded first, Harvard University or the University of Cambridge, and how many years apart?
+How do the summit elevations of Mount Kilimanjaro and Mount Elbrus compare?
+Who designed the Sydney Opera House, and what other major building did that architect design?
+Which is longer, the Danube or the Rhine, and which countries does each flow through?
+Which first flew earlier, Concorde or the Boeing 747, and by how many years?
+What did the Rosetta Stone and the Behistun Inscription each contribute to deciphering ancient scripts?
+Which element was isolated first, oxygen or nitrogen, and by whom?
+Which came first, the Peace of Westphalia or the Treaty of Utrecht, and which wars did each end?
+Who composed The Four Seasons and The Planets, and in which centuries were they written?
+Compare the orbital periods of Mars and Jupiter.
+Which programming language is older, Lisp or COBOL, and who created each?
+How tall are the Burj Khalifa and the Shanghai Tower, and which was completed first?
+Compare the length of the Great Wall of China with Hadrian's Wall.
+Which Nobel Prizes did Marie Curie win, and who else has won Nobel Prizes in two different fields?
+How do the maximum depths of the Mariana Trench and the Puerto Rico Trench compare?
+In which years were the Summer Olympics first held in Tokyo and in Paris?
+Which is the larger moon, Ganymede or Titan, and which planets do they orbit?
+When were Google and Amazon founded, and by whom?
+Which has more native speakers, Spanish or Hindi, according to Wikipedia?
+Who wrote Don Quixote and Hamlet, and did their authors die in the same year?
+How do the depths of Lake Baikal and Lake Tanganyika compare?
+Which was built first, the Colosseum or the Pantheon in Rome?
+Who discovered penicillin, and who first developed it into a mass-produced drug?
+How do the areas of Greenland and Australia compare?
+Which came first, Gutenberg's printing press or the Korean book Jikji, and how far apart were they?
+How do the Amazon and Congo rainforests compare in area?
+Which is older, the Eiffel Tower or the Statue of Liberty, and which engineer worked on both?
+How does the speed of sound in air compare with its speed in water?
+Who first reached the South Pole, and who first reached the summit of Mount Everest?
+What do the Hubble Space Telescope and the James Webb Space Telescope observe differently?
+Which country has more UNESCO World Heritage Sites, Italy or China?
+How do the reigns of Queen Victoria and Queen Elizabeth II compare in length?
+Which was invented first, the telephone or the phonograph, and by whom?
+How do the Sahara and the Gobi deserts compare in area and climate?
+Who painted the Mona Lisa and The Starry Night, and where is each displayed today?
+How much larger is the Pacific Ocean than the Atlantic Ocean?
+When were K2 and Kangchenjunga first climbed, and by whom?
+Which is older, the city of Rome or the city of Athens as a settlement, according to Wikipedia?
+How did the Apollo 11 and Vostok 1 missions differ in crew and purpose?
+Which river carries more water to the sea, the Nile or the Mississippi?

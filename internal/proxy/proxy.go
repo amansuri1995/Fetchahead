@@ -392,7 +392,7 @@ func (s *Server) toolCall(w http.ResponseWriter, r *http.Request, body []byte, r
 		}
 		s.stats.WriteBarriers.Add(1)
 	}
-	shadow, missed := cv.takePending(key)
+	shadow, missed := cv.takePending(key, arrival, s.pol.TTLFor)
 	var hit *entry
 	if mode == policy.ModeAccelerate && eligible {
 		hit = cv.lookup(key, arrival)
@@ -416,7 +416,8 @@ func (s *Server) toolCall(w http.ResponseWriter, r *http.Request, body []byte, r
 				outcome = "joined"
 			}
 			s.ledger.write(event{Event: "call", Conv: cv.id, Tool: tc.Name, Key: canon.Short(key),
-				Outcome: outcome, SavedMS: ms(saved), LatencyMS: ms(time.Since(arrival)), P: hit.p, Mode: string(mode)})
+				Outcome: outcome, SavedMS: ms(saved), LatencyMS: ms(time.Since(arrival)), P: hit.p, Mode: string(mode),
+				Kind: kindOf(hit.follow)})
 			s.afterResult(cv, scope, tc.Name, args, mcp.ResultPayload(res))
 			s.maybeVerify(r, body, req.ID, tc.Name, res)
 			return
@@ -443,8 +444,10 @@ func (s *Server) toolCall(w http.ResponseWriter, r *http.Request, body []byte, r
 			}
 			s.stats.ShadowHits.Add(1)
 			s.stats.ShadowSavedMicros.Add(saved.Microseconds())
-			s.refund()
-			ev.Outcome, ev.SavedMS, ev.P = "shadow_hit", ms(saved), shadow.p
+			if !shadow.follow {
+				s.refund()
+			}
+			ev.Outcome, ev.SavedMS, ev.P, ev.Kind = "shadow_hit", ms(saved), shadow.p, kindOf(shadow.follow)
 		}
 		s.ledger.write(ev)
 		var payload []byte
@@ -477,7 +480,7 @@ func (s *Server) await(ctx context.Context, cv *conv, e *entry, arrival time.Tim
 	if !e.ok || e.epoch != cv.epoch || time.Now().After(e.expires) {
 		return nil, 0, false, false
 	}
-	if e.early && !e.used {
+	if e.early && !e.used && !e.follow {
 		s.refund()
 	}
 	e.used = true
@@ -548,10 +551,16 @@ func (s *Server) learn(cv *conv, scope, tool string, args, payload []byte) {
 	s.model.Observe(prev, call)
 	defer s.processed.Add(1)
 	mode := s.Mode()
-	if mode == policy.ModeOff || s.pol.MaxPerStep == 0 {
+	if mode == policy.ModeOff {
 		return
 	}
 	now := time.Now()
+	if s.pol.FollowLists > 0 {
+		defer s.followLists(cv, scope, tool, history, mode, tmpl, epoch, now)
+	}
+	if s.pol.MaxPerStep == 0 {
+		return
+	}
 	for _, g := range s.model.Guesses(history, s.pol.MaxPerStep, s.eligible) {
 		if g.P < s.pol.Threshold {
 			break
@@ -570,26 +579,124 @@ func (s *Server) learn(cv *conv, scope, tool string, args, payload []byte) {
 			s.stats.ShadowPredicted.Add(1)
 			continue
 		}
-		s.launch(cv, gkey, g, tmpl, epoch)
+		s.launch(cv, gkey, g, tmpl, epoch, false)
 	}
 }
 
-// launch starts one early call in the background.
-func (s *Server) launch(cv *conv, key string, g predict.Guess, tmpl *template, epoch int) {
+// List following: once the model has learned that an approved tool takes
+// its one argument from a list in another tool's result (a fetch taking an
+// id from a search result), Fetchahead keeps the next FollowLists items of
+// the latest such list requested ahead. It runs after the list arrives and
+// after each item the agent asks for. These calls skip the budget but obey
+// pauses, back-off and every other rule of early calls.
+const (
+	followMinHits = 3
+	followMinPrec = 0.6
+	maxPending    = 64
+)
+
+func (s *Server) followLists(cv *conv, scope, tool string, history []predict.Call, mode policy.Mode, tmpl *template, epoch int, now time.Time) {
+	for _, lf := range s.model.ListFollows(followMinHits, followMinPrec, s.eligible) {
+		if tool != lf.SrcTool && tool != lf.Tool {
+			continue
+		}
+		var list []string
+		used := map[string]bool{}
+		for i := len(history) - 1; i >= 0; i-- {
+			c := history[i]
+			if c.Tool == lf.Tool {
+				if v, ok := c.ArgVals[lf.Arg]; ok {
+					used[v] = true
+				}
+			}
+			if list == nil && c.Tool == lf.SrcTool {
+				list = c.ResultValues(lf.Pattern)
+			}
+		}
+		ahead := 0
+		for _, v := range list {
+			if ahead >= s.pol.FollowLists {
+				break
+			}
+			if used[v] {
+				continue
+			}
+			ahead++
+			args := canon.Object(map[string]string{lf.Arg: v})
+			gkey := s.hasher.CallKey(scope, lf.Tool, args)
+			cv.mu.Lock()
+			waiting := cv.lookup(gkey, now) != nil || cv.hasPending(gkey)
+			full := len(cv.pending) >= maxPending
+			cv.mu.Unlock()
+			if waiting {
+				continue
+			}
+			if !s.allowFollow(lf.Tool, now) {
+				return
+			}
+			g := predict.Guess{Tool: lf.Tool, Args: args, P: lf.Prec}
+			if mode == policy.ModeShadow {
+				if full {
+					return
+				}
+				cv.mu.Lock()
+				cv.pending = append(cv.pending, pendingGuess{key: gkey, tool: lf.Tool, p: lf.Prec, at: now, follow: true})
+				cv.mu.Unlock()
+				s.stats.ShadowPredicted.Add(1)
+				continue
+			}
+			s.launch(cv, gkey, g, tmpl, epoch, true)
+		}
+	}
+}
+
+// allowFollow checks pauses and back-off for list following, which has no
+// budget of its own beyond FollowLists items per list.
+func (s *Server) allowFollow(tool string, now time.Time) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if now.Before(s.pauseAll) {
+		s.stats.Throttled.Add(1)
+		return false
+	}
+	if b := s.backoff[tool]; b != nil && now.Before(b.until) {
+		s.stats.Throttled.Add(1)
+		return false
+	}
+	return true
+}
+
+func kindOf(follow bool) string {
+	if follow {
+		return "follow"
+	}
+	return ""
+}
+
+// launch starts one early call in the background. follow marks calls from
+// list following, which took no budget token and so give none back.
+func (s *Server) launch(cv *conv, key string, g predict.Guess, tmpl *template, epoch int, follow bool) {
 	if tmpl == nil {
-		s.refund()
+		if !follow {
+			s.refund()
+		}
 		return
 	}
-	e := &entry{done: make(chan struct{}), tool: g.Tool, early: true, epoch: epoch, p: g.P, started: time.Now()}
+	e := &entry{done: make(chan struct{}), tool: g.Tool, early: true, follow: follow, epoch: epoch, p: g.P, started: time.Now()}
 	cv.mu.Lock()
 	if cv.epoch != epoch {
 		cv.mu.Unlock()
-		s.refund()
+		if !follow {
+			s.refund()
+		}
 		return
 	}
 	cv.entries[key] = e
 	cv.mu.Unlock()
 	s.stats.EarlyLaunched.Add(1)
+	if follow {
+		s.stats.FollowLaunched.Add(1)
+	}
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
@@ -620,7 +727,7 @@ func (s *Server) launch(cv *conv, key string, g predict.Guess, tmpl *template, e
 			s.stats.EarlyOK.Add(1)
 		}
 		s.noteResult(g.Tool, transient)
-		s.ledger.write(event{Event: "early", Conv: cv.id, Tool: g.Tool, Outcome: outcome, LatencyMS: ms(lat), P: g.P})
+		s.ledger.write(event{Event: "early", Conv: cv.id, Tool: g.Tool, Outcome: outcome, LatencyMS: ms(lat), P: g.P, Kind: kindOf(follow)})
 	}()
 }
 

@@ -21,6 +21,7 @@ type Stats struct {
 	Joined            atomic.Int64
 	SavedMicros       atomic.Int64
 	EarlyLaunched     atomic.Int64
+	FollowLaunched    atomic.Int64
 	EarlyOK           atomic.Int64
 	EarlyFailed       atomic.Int64
 	EarlyWasted       atomic.Int64
@@ -46,6 +47,7 @@ func (s *Stats) Snapshot() map[string]float64 {
 		"joined_in_flight":      float64(s.Joined.Load()),
 		"saved_seconds":         float64(s.SavedMicros.Load()) / 1e6,
 		"early_launched":        float64(s.EarlyLaunched.Load()),
+		"follow_launched":       float64(s.FollowLaunched.Load()),
 		"early_ok":              float64(s.EarlyOK.Load()),
 		"early_failed":          float64(s.EarlyFailed.Load()),
 		"early_wasted":          float64(s.EarlyWasted.Load()),
@@ -128,6 +130,8 @@ type event struct {
 	SavedMS   float64 `json:"saved_ms,omitempty"`
 	P         float64 `json:"p,omitempty"`
 	Mode      string  `json:"mode,omitempty"`
+	// Kind is "follow" for calls made or served by list following.
+	Kind string `json:"kind,omitempty"`
 }
 
 type ledger struct {

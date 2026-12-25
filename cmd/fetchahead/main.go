@@ -211,6 +211,7 @@ func cmdProxy(args []string) error {
 	tools := fs.String("tools", "", "comma-separated read-only tools approved for early calls")
 	threshold := fs.Float64("threshold", -1, "minimum predicted probability for an early call (default 0.3)")
 	budget := fs.Float64("budget", -1, "net extra calls allowed per real call (default 0.2)")
+	follow := fs.Int("follow-lists", -1, "keep this many items of a learned result list requested ahead, such as the top search results (0 = off, the default)")
 	ttl := fs.Duration("ttl", 0, "how long an early result stays valid (default 30s)")
 	trust := fs.Bool("trust-annotations", false, "also approve tools the server marks readOnlyHint=true")
 	verify := fs.Float64("verify-rate", -1, "share of served results re-checked against a fresh call (0 to 1)")
@@ -248,6 +249,9 @@ func cmdProxy(args []string) error {
 	}
 	if *budget >= 0 {
 		pol.Budget = *budget
+	}
+	if *follow >= 0 {
+		pol.FollowLists = *follow
 	}
 	if *ttl > 0 {
 		pol.TTL = policy.Duration(*ttl)

@@ -8,6 +8,7 @@ The proxy starts in shadow mode with no tools approved. Flags cover the common c
   "threshold": 0.3,
   "max_per_step": 2,
   "budget": 0.2,
+  "follow_lists": 0,
   "ttl": "30s",
   "early_timeout": "10s",
   "trust_annotations": false,
@@ -28,6 +29,7 @@ The proxy starts in shadow mode with no tools approved. Flags cover the common c
 | `threshold` | 0.3 | Minimum predicted probability for an early call. Lower means more calls answered early and more extra calls. |
 | `max_per_step` | 2 | Early calls started after one result. |
 | `budget` | 0.2 | Net extra calls allowed per real call. An early call that gets used refunds its cost. |
+| `follow_lists` | 0 | List following: once a tool is seen taking its one argument from a list in another tool's result (a fetch taking an id from search results), keep this many unread items of the latest list requested ahead. These calls skip the budget, so it is off by default. |
 | `ttl` | 30s | How long an early answer stays usable. Set it per tool to match how fast that data changes. |
 | `early_timeout` | 10s | Longest an early call may take. |
 | `trust_annotations` | false | Also approve tools the server marks `readOnlyHint: true` in `tools/list`. Annotations are hints from the server, so this is off by default. |

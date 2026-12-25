@@ -16,6 +16,7 @@ type entry struct {
 	done    chan struct{}
 	tool    string
 	early   bool
+	follow  bool // launched by list following, outside the budget
 	epoch   int
 	p       float64
 	started time.Time
@@ -40,10 +41,11 @@ func (e *entry) finished() bool {
 
 // pendingGuess is a prediction recorded in shadow mode.
 type pendingGuess struct {
-	key  string
-	tool string
-	p    float64
-	at   time.Time
+	key    string
+	tool   string
+	p      float64
+	at     time.Time
+	follow bool // from list following: waits for the agent like an early call
 }
 
 // template is what an early call copies from the agent's latest real call:
@@ -109,20 +111,37 @@ func (c *conv) barrier() (wasted int) {
 }
 
 // takePending returns the shadow prediction matching key, if any, and
-// clears the list. The second value counts predictions that missed.
-func (c *conv) takePending(key string) (*pendingGuess, int) {
+// clears the list. Predictions from list following stay until their time
+// limit, as their early calls would. The second value counts predictions
+// that missed. Must be called with mu held.
+func (c *conv) takePending(key string, now time.Time, ttl func(string) time.Duration) (*pendingGuess, int) {
 	var hit *pendingGuess
 	missed := 0
-	for i := range c.pending {
-		if c.pending[i].key == key && hit == nil {
-			g := c.pending[i]
+	keep := c.pending[:0]
+	for _, g := range c.pending {
+		switch {
+		case g.key == key && hit == nil:
+			g := g
 			hit = &g
-		} else {
+		case g.follow && now.Sub(g.at) < ttl(g.tool):
+			keep = append(keep, g)
+		default:
 			missed++
 		}
 	}
-	c.pending = nil
+	c.pending = keep
 	return hit, missed
+}
+
+// hasPending reports whether a shadow prediction for key is waiting. Must
+// be called with mu held.
+func (c *conv) hasPending(key string) bool {
+	for _, g := range c.pending {
+		if g.key == key {
+			return true
+		}
+	}
+	return false
 }
 
 // expire drops finished entries past their time limit and returns how many

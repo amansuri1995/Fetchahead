@@ -15,6 +15,9 @@ func TestDefaultIsSafe(t *testing.T) {
 	if len(p.Tools) != 0 || p.TrustAnnotations {
 		t.Fatal("default must approve no tools")
 	}
+	if p.FollowLists != 0 {
+		t.Fatal("list following must be off by default: it makes calls outside the budget")
+	}
 	if err := p.Validate(); err != nil {
 		t.Fatal(err)
 	}
@@ -50,6 +53,8 @@ func TestLoadRejects(t *testing.T) {
 		`{"unknown_field":1}`,
 		`{"ttl":"-1s"}`,
 		`{"verify_rate":1.5}`,
+		`{"follow_lists":-1}`,
+		`{"follow_lists":11}`,
 		`not json`,
 	} {
 		path := filepath.Join(dir, "p.json")

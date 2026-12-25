@@ -51,17 +51,20 @@ type rankEvent struct {
 	// arrival: the agent's thinking time plus the network.
 	SinceSearchMS float64 `json:"since_search_ms,omitempty"`
 	BackendMS     float64 `json:"backend_ms"`
+	// Early marks a call Fetchahead made ahead of the agent. It carries no
+	// rank and does not change what the agent is known to have seen.
+	Early bool `json:"early,omitempty"`
 }
 
-func (t *tracker) search(conv string, rs []SearchResult, took time.Duration) {
+func (t *tracker) search(conv string, rs []SearchResult, early bool, took time.Duration) {
 	if t.out == nil {
 		return
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	now := t.now()
-	e := rankEvent{Event: "search", Conv: short(conv), Results: len(rs), BackendMS: ms(took)}
-	if conv != "" {
+	e := rankEvent{Event: "search", Conv: short(conv), Results: len(rs), BackendMS: ms(took), Early: early}
+	if conv != "" && !early {
 		c := t.get(conv, now)
 		c.last = c.last[:0]
 		for _, r := range rs {
@@ -75,15 +78,15 @@ func (t *tracker) search(conv string, rs []SearchResult, took time.Duration) {
 	t.write(e, now)
 }
 
-func (t *tracker) fetch(conv, id string, arrived time.Time, took time.Duration) {
+func (t *tracker) fetch(conv, id string, early bool, arrived time.Time, took time.Duration) {
 	if t.out == nil {
 		return
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	now := t.now()
-	e := rankEvent{Event: "fetch", Conv: short(conv), BackendMS: ms(took)}
-	if c, ok := t.convs[conv]; ok && conv != "" && !c.lastAt.IsZero() {
+	e := rankEvent{Event: "fetch", Conv: short(conv), BackendMS: ms(took), Early: early}
+	if c, ok := t.convs[conv]; ok && conv != "" && !early && !c.lastAt.IsZero() {
 		rank := 0
 		for i, x := range c.last {
 			if x == id {

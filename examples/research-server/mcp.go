@@ -115,7 +115,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "tools/list":
 		resp.Result = map[string]any{"tools": toolList()}
 	case "tools/call":
-		result, rerr := s.call(r.Context(), conversationKey(r), req.Params)
+		result, rerr := s.call(r.Context(), conversationKey(r), r.Header.Get("Fetchahead-Early") != "", req.Params)
 		if rerr != nil {
 			resp.Error = rerr
 		} else {
@@ -213,7 +213,9 @@ func toolList() []any {
 	}
 }
 
-func (s *server) call(ctx context.Context, conv string, params json.RawMessage) (any, *rpcError) {
+// call runs one tool. early marks calls Fetchahead makes ahead of the
+// agent: the rank log keeps them apart, so they never count as the agent's.
+func (s *server) call(ctx context.Context, conv string, early bool, params json.RawMessage) (any, *rpcError) {
 	var p struct {
 		Name      string          `json:"name"`
 		Arguments json.RawMessage `json:"arguments"`
@@ -248,7 +250,7 @@ func (s *server) call(ctx context.Context, conv string, params json.RawMessage) 
 		if rs == nil {
 			rs = []SearchResult{}
 		}
-		s.track.search(conv, rs, time.Since(start))
+		s.track.search(conv, rs, early, time.Since(start))
 		return toolResult(map[string]any{"results": rs}), nil
 	default:
 		var a struct {
@@ -262,7 +264,7 @@ func (s *server) call(ctx context.Context, conv string, params json.RawMessage) 
 		if err != nil {
 			return toolError("fetch failed: " + err.Error()), nil
 		}
-		s.track.fetch(conv, a.ID, arrived, time.Since(start))
+		s.track.fetch(conv, a.ID, early, arrived, time.Since(start))
 		return toolResult(d), nil
 	}
 }

@@ -74,6 +74,12 @@ type Policy struct {
 	MaxPerStep int `json:"max_per_step"`
 	// Budget is the allowed net extra calls per real call (0.2 = +20%).
 	Budget float64 `json:"budget"`
+	// FollowLists, above zero, keeps that many items of a result list
+	// requested ahead once Fetchahead has learned that an approved tool
+	// takes its one argument from that list, as a fetch takes an id from a
+	// search result. These calls skip the budget and stop at this many
+	// unrequested items per list. Zero turns it off.
+	FollowLists int `json:"follow_lists"`
 	// TTL is the default validity of an early result.
 	TTL Duration `json:"ttl"`
 	// EarlyTimeout bounds one early call.
@@ -134,6 +140,9 @@ func (p *Policy) Validate() error {
 	}
 	if p.Budget < 0 || p.Budget > 5 {
 		return errors.New("policy: budget must be between 0 and 5")
+	}
+	if p.FollowLists < 0 || p.FollowLists > 10 {
+		return errors.New("policy: follow_lists must be between 0 and 10")
 	}
 	if p.VerifyRate < 0 || p.VerifyRate > 1 {
 		return errors.New("policy: verify_rate must be between 0 and 1")

@@ -215,9 +215,11 @@ func TestRankLogHoldsNoQueriesOrIDs(t *testing.T) {
 	callTool(t, url, h, "fetch", `{"id":"102"}`)
 	callTool(t, url, h, "fetch", `{"id":"101"}`)
 	callTool(t, url, nil, "fetch", `{"id":"101"}`) // no conversation: no rank
+	early := map[string]string{"Fetchahead-Conversation": "conv-1", "Fetchahead-Early": "1"}
+	callTool(t, url, early, "fetch", `{"id":"101"}`) // made ahead by Fetchahead: no rank
 
 	lines := strings.Split(strings.TrimSpace(buf.String()), "\n")
-	if len(lines) != 4 {
+	if len(lines) != 5 {
 		t.Fatalf("%d lines: %s", len(lines), buf.String())
 	}
 	var ev []rankEvent
@@ -239,6 +241,9 @@ func TestRankLogHoldsNoQueriesOrIDs(t *testing.T) {
 	}
 	if ev[3].Rank != nil || ev[3].Conv != "" {
 		t.Fatalf("untracked fetch: %+v", ev[3])
+	}
+	if ev[4].Rank != nil || !ev[4].Early {
+		t.Fatalf("early fetch must carry no rank: %+v", ev[4])
 	}
 	for _, banned := range []string{"speculative", "101", "102", "conv-1", "Branch"} {
 		if strings.Contains(buf.String(), `"`+banned) || strings.Contains(buf.String(), banned+`"`) {
