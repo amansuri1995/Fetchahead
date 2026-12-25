@@ -6,3 +6,4 @@ interop/node_modules/
 *.ledger.jsonl
 report.html
 report.json
+/runs/
