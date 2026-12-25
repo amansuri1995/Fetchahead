@@ -101,6 +101,10 @@ fetchahead bench replay  --data data/tau-bench/historical_trajectories --scale 1
 
 See [docs/BENCHMARK.md](docs/BENCHMARK.md) for the method and [docs/PILOT.md](docs/PILOT.md) for a cheap path from here to a live pilot.
 
+## Test it on a real agent
+
+[examples/research-server](examples/research-server) is a small search-and-fetch MCP server over Wikipedia. Run it behind Fetchahead in shadow mode, connect Claude Code, Cursor, ChatGPT or your own agent, and it records how often agents open the top search results, with no queries or ids stored.
+
 ## Limits today
 
 - MCP over Streamable HTTP. Local stdio servers and webhook tools (Vapi, Retell) are not supported yet; a wrapper for local servers comes in v0.2.

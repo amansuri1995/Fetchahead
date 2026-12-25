@@ -6,6 +6,7 @@
 - README and benchmark notes now say plainly that all numbers are offline replays, and add the results with recorded τ²-bench step timings.
 - Release workflow: container image names are lower-cased, as registries require.
 - Website deploys are manual until the landing page is updated.
+- `examples/research-server`: a search-and-fetch MCP server over Wikipedia for measuring Fetchahead on real agents, with a rank log (result positions and timings, never queries or ids) and `gate0.py` to read it.
 
 ## v0.1.0 (2026-11-26)
 
