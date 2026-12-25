@@ -21,6 +21,11 @@ func TestGoldenTauBench(t *testing.T) {
 	if dir == "" {
 		t.Skip("FETCHAHEAD_TAU_DIR not set")
 	}
+	if !filepath.IsAbs(dir) {
+		// A relative path is taken from the repository root, where
+		// `make tau-bench` puts the data; go test runs in this folder.
+		dir = filepath.Join("..", "..", dir)
+	}
 	splitData, err := os.ReadFile(filepath.Join("..", "..", "research", "tau_split.json"))
 	if err != nil {
 		t.Fatal(err)
