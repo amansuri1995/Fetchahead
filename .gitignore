@@ -1,0 +1,8 @@
+/fetchahead
+/fetchahead.exe
+/dist/
+/data/
+interop/node_modules/
+*.ledger.jsonl
+report.html
+report.json

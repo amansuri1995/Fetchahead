@@ -1,0 +1,5 @@
+.git
+dist
+data
+interop/node_modules
+*.html

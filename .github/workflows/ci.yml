@@ -1,0 +1,99 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (race, fuzz smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - name: Fuzz the parsers briefly
+        run: |
+          go test -run '^$' -fuzz=FuzzCanonical -fuzztime=20s ./internal/canon
+          go test -run '^$' -fuzz=FuzzScanEvents -fuzztime=20s ./internal/mcp
+      - name: Overhead benchmark (report only)
+        run: go test -run '^$' -bench Overhead -benchtime 2000x ./internal/proxy
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0
+
+  vulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  golden:
+    name: golden (public tau-bench data)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - name: Download tau-bench trajectories
+        run: make tau-bench
+      - name: Predictor matches the research numbers
+        run: FETCHAHEAD_TAU_DIR=data/tau-bench/historical_trajectories go test -count=1 -run TestGoldenTauBench -v ./internal/predict
+      - name: End-to-end replay gives zero wrong answers
+        run: |
+          go run ./cmd/fetchahead bench replay --data data/tau-bench/historical_trajectories \
+            --max-runs 120 --scale 0.25 --concurrency 64 | tee replay.txt
+          grep -q "wrong answers                  0 direct, 0 with fetchahead" replay.txt
+
+  interop:
+    name: interop (official MCP TypeScript SDK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: go build -o fetchahead ./cmd/fetchahead
+      - run: npm ci --no-audit --no-fund
+        working-directory: interop
+      - run: node interop.mjs
+        working-directory: interop
+        env:
+          FETCHAHEAD_BIN: ../fetchahead
+
+  release-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: check

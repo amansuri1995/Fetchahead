@@ -1,0 +1,16 @@
+replaying 419 retail runs directly against the mock server
+replaying the same runs through Fetchahead
+Fetchahead replay benchmark: tau-bench retail
+  test runs 419 (trained on 960 earlier runs; 0 skipped as self-contradictory)
+  assumptions: tool latency median 500ms, model think time median 1.5s before each call, time scale 1.00
+
+                                       direct     fetchahead    change
+  agent time, all runs               1h51m11s       1h43m31s     -6.9%
+  waiting for tools                    27m39s         19m59s    -27.8%
+  median run                           14.13s         13.37s     -5.4%
+  p90 run                              27.38s         26.23s     -4.2%
+
+  tool calls answered early      847 of 2969 (28.5%)
+  calls reaching the server      2969 direct, 3516 with fetchahead (+18.4%)
+  wrong answers                  0 direct, 0 with fetchahead
+  errors                         0 direct, 0 with fetchahead

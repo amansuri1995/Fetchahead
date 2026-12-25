@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fetchahead: your agent's next lookup, already done</title>
+<meta name="description" content="Fetchahead makes AI agents faster by calling their next read-only tool before they ask. Open source, runs in your network, zero wrong answers in public benchmarks.">
+<meta property="og:title" content="Fetchahead">
+<meta property="og:description" content="Your agent's next lookup, already done. An open-source MCP proxy that calls read-only tools early.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232052d4'/%3E%3Cpath d='M9 22l7-12 7 12' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#fbfbfa;--fg:#14161c;--muted:#5d6370;--line:#e4e5e8;--card:#ffffff;--accent:#2052d4;--accent-ink:#fff;--tint:#eef2fd;--good:#1d7a46;--code:#f3f4f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1015;--fg:#e9ebf0;--muted:#9aa1ae;--line:#252a34;--card:#151820;--accent:#6f98ff;--accent-ink:#0e1015;--tint:#16203a;--good:#55c389;--code:#1b1f29}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--fg)}
+.logo svg{width:28px;height:28px}
+nav a{margin-left:20px;color:var(--muted);font-size:15px}
+.hero{padding:56px 0 32px}
+.hero h1{font-size:clamp(32px,6vw,52px);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
+.hero p{font-size:19px;color:var(--muted);max-width:640px;margin:0 0 28px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:11px 18px;border-radius:8px;font-weight:600;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:hover{text-decoration:none;opacity:.92}
+section{padding:40px 0;border-top:1px solid var(--line)}
+h2{font-size:24px;margin:0 0 8px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 24px;max-width:680px}
+.timeline{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;overflow-x:auto}
+.row{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:12px;margin:10px 0;min-width:560px}
+.row span{color:var(--muted);font-size:14px}
+.bar{display:flex;height:30px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:600}
+.bar div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.m{background:var(--tint);color:var(--fg)}.t{background:#d9822b;color:#fff}.e{background:var(--good);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stat b{display:block;font-size:32px;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:14px;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.step h3{margin:0 0 6px;font-size:17px}.step p{margin:0 0 12px;color:var(--muted);font-size:15px}
+pre{margin:0;background:var(--code);border-radius:8px;padding:12px;overflow-x:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+ul.rules{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+ul.rules li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+ul.rules b{display:block}
+ul.rules span{color:var(--muted);font-size:14px}
+footer{padding:32px 0 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+@media (max-width:600px){nav a{margin-left:12px}.hero{padding:32px 0 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2052d4"/><path d="M9 22l7-12 7 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Fetchahead</a>
+  <nav><a href="#results">Results</a><a href="#start">Start</a><a href="https://github.com/amansuri1995/fetchahead">GitHub</a></nav>
+</header>
+
+<div class="hero">
+  <h1>Your agent's next lookup,<br>already done.</h1>
+  <p>Fetchahead learns which read-only tool call your agent usually makes next, makes it while the model is still thinking, and answers at once when the agent asks for exactly that call. Wrong guesses change nothing.</p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/amansuri1995/fetchahead#quick-start">Get started</a>
+    <a class="btn" href="https://github.com/amansuri1995/fetchahead/blob/main/docs/BENCHMARK.md">See the benchmark</a>
+  </div>
+</div>
+
+<section>
+  <h2>Hide tool waits inside model time</h2>
+  <p class="lead">Agents work in turns: think, call a tool, wait, think again. The next call is often predictable from the last result, such as the user's orders after looking up the user.</p>
+  <div class="timeline" role="img" aria-label="Without Fetchahead the agent waits for each tool; with it, the second lookup is answered at once">
+    <div class="row"><span>Without</span><div class="bar"><div class="m" style="width:24%">model</div><div class="t" style="width:14%">get_user</div><div class="m" style="width:24%">model</div><div class="t" style="width:14%">get_orders</div><div class="m" style="width:24%">model</div></div></div>
+    <div class="row"><span>With Fetchahead</span><div class="bar"><div class="m" style="width:24%">model</div><div class="t" style="width:14%">get_user</div><div class="m" style="width:24%">model</div><div class="e" style="width:2%"></div><div class="m" style="width:24%">model</div><div style="width:12%"></div></div></div>
+    <div class="row"><span></span><span>get_orders was called early, during the model's second turn, and was answered at once.</span></div>
+  </div>
+</section>
+
+<section id="results">
+  <h2>Measured on public data</h2>
+  <p class="lead">419 recorded tau-bench retail conversations, 2,969 tool calls, replayed through Fetchahead against a server that returns the real recorded answers.</p>
+  <div class="stats">
+    <div class="stat"><b>−16.9%</b><span>time waiting for tools</span></div>
+    <div class="stat"><b>17.5%</b><span>of tool calls answered before the agent asked</span></div>
+    <div class="stat"><b>0</b><span>wrong answers</span></div>
+    <div class="stat"><b>+5.2%</b><span>extra calls to the server</span></div>
+  </div>
+  <p class="note">Assumes tools take 500 ms and the model 1.5 s before each call (medians). Total agent time fell 4.2%. Less predictable flows gain less; run <code>fetchahead analyze</code> on your own traces first. Full method and other settings in the <a href="https://github.com/amansuri1995/fetchahead/blob/main/docs/BENCHMARK.md">benchmark notes</a>.</p>
+</section>
+
+<section id="start">
+  <h2>Start without risk</h2>
+  <p class="lead">One binary in your network. No hosted service, no telemetry, no third-party dependencies.</p>
+  <div class="steps">
+    <div class="step"><h3>1. Analyze</h3><p>See where your agent's time goes and what could be saved, from traces you already have.</p><pre>fetchahead analyze traces.jsonl \
+  --html report.html</pre></div>
+    <div class="step"><h3>2. Shadow</h3><p>Sit in front of your MCP server, predict, and change nothing.</p><pre>fetchahead proxy \
+  --mode shadow \
+  --upstream http://mcp:8000 \
+  --tools get_user,get_orders</pre></div>
+    <div class="step"><h3>3. Accelerate</h3><p>Answer approved read-only calls early, checking every answer at first.</p><pre>fetchahead proxy \
+  --mode accelerate \
+  --upstream http://mcp:8000 \
+  --tools get_user,get_orders \
+  --verify-rate 1</pre></div>
+  </div>
+</section>
+
+<section>
+  <h2>Safe by default</h2>
+  <ul class="rules">
+    <li><b>Default deny</b><span>Only tools you approve as read-only are ever called early.</span></li>
+    <li><b>Exact match</b><span>Same tool, same arguments, same conversation, same caller.</span></li>
+    <li><b>Write barrier</b><span>Any other call throws away what was fetched early.</span></li>
+    <li><b>Fail open</b><span>Any problem sends the call to your server untouched.</span></li>
+    <li><b>Budget and back-off</b><span>Extra calls are capped and pause when your server struggles.</span></li>
+    <li><b>Private</b><span>Logs hold tool names and keyed hashes, never your data.</span></li>
+  </ul>
+</section>
+
+<footer>
+  <span>Fetchahead is open source under Apache-2.0.</span>
+  <span><a href="https://github.com/amansuri1995/fetchahead">GitHub</a> · <a href="https://github.com/amansuri1995/fetchahead/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/amansuri1995/fetchahead/releases">Releases</a></span>
+</footer>
+</div>
+</body>
+</html>

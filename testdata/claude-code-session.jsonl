@@ -1,0 +1,12 @@
+{"type": "user", "timestamp": "2026-11-20T10:00:00.000Z", "sessionId": "s1", "message": {"role": "user", "content": "find the bug in parser.go"}}
+{"type": "assistant", "timestamp": "2026-11-20T10:00:03.000Z", "sessionId": "s1", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "Grep", "input": {"pattern": "func parse"}}]}}
+{"type": "user", "timestamp": "2026-11-20T10:00:03.400Z", "sessionId": "s1", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "parser.go:10: func parse("}]}}
+{"type": "assistant", "timestamp": "2026-11-20T10:00:06.000Z", "sessionId": "s1", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t2", "name": "Read", "input": {"file_path": "parser.go"}}]}}
+{"type": "user", "timestamp": "2026-11-20T10:00:06.200Z", "sessionId": "s1", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t2", "content": [{"type": "text", "text": "package p"}]}]}}
+{"type": "assistant", "timestamp": "2026-11-20T10:00:09.000Z", "sessionId": "s1", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t3", "name": "Edit", "input": {"file_path": "parser.go", "old": "a", "new": "b"}}]}}
+{"type": "user", "timestamp": "2026-11-20T10:00:09.100Z", "sessionId": "s1", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t3", "content": "ok", "is_error": false}]}}
+{"type": "assistant", "timestamp": "2026-11-20T10:00:12.000Z", "sessionId": "s1", "message": {"role": "assistant", "content": [{"type": "text", "text": "Fixed."}]}}
+{"type": "assistant", "timestamp": "2026-11-20T10:00:12.500Z", "sessionId": "s1", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t9", "name": "Read", "input": {"file_path": "x"}}]}, "isSidechain": true}
+{"type": "user", "timestamp": "2026-11-20T10:01:00.000Z", "sessionId": "s1", "message": {"role": "user", "content": [{"type": "text", "text": "now run tests"}]}}
+{"type": "assistant", "timestamp": "2026-11-20T10:01:02.000Z", "sessionId": "s1", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t4", "name": "Bash", "input": {"command": "go test"}}]}}
+{"type": "user", "timestamp": "2026-11-20T10:01:07.000Z", "sessionId": "s1", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t4", "content": "ok"}]}}
